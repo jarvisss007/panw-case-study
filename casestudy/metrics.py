@@ -5,6 +5,7 @@ import math
 import numpy as np
 import pandas as pd
 import statsmodels.api as sm
+from scipy import stats
 
 TRADING_DAYS = 252
 
@@ -68,4 +69,25 @@ def compare_groups(picked: pd.Series, rest: pd.Series, draws: int = 10000, seed:
         "picked_mean": float(picked.mean()),
         "rest_mean": float(rest.mean()),
         "p_value": (hits + 1) / (draws + 1),
+    }
+
+
+def yearly_gaps(table: pd.DataFrame, signal: str, outcome: str, average: str = "mean") -> pd.Series:
+    """For each year, average outcome of companies that meet the signal minus that of those that do not."""
+    averages = table.groupby(["year", signal])[outcome].agg(average).unstack()
+    return averages[True] - averages[False]
+
+
+def mean_gap(gaps: pd.Series) -> dict:
+    """Mean of the yearly gaps with a two-sided t-test against zero and a 95% interval."""
+    test = stats.ttest_1samp(gaps, 0)
+    low, high = test.confidence_interval(0.95)
+    return {
+        "mean": gaps.mean(),
+        "low": low,
+        "high": high,
+        "t_stat": test.statistic,
+        "p_value": test.pvalue,
+        "years": len(gaps),
+        "years_positive": int((gaps > 0).sum()),
     }

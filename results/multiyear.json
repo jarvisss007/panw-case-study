@@ -1,0 +1,209 @@
+{
+  "next_return": {
+    "debt_falling": {
+      "mean": 0.0011840286967177334,
+      "low": -0.03372965537387063,
+      "high": 0.036097712767306105,
+      "t_stat": 0.07273620800650808,
+      "p_value": 0.9430449917744221,
+      "years": 15,
+      "years_positive": 6
+    },
+    "low_debt_to_equity": {
+      "mean": 0.0004872179777735593,
+      "low": -0.02650098858829693,
+      "high": 0.027475424543844048,
+      "t_stat": 0.03871982490886519,
+      "p_value": 0.9696604950653849,
+      "years": 15,
+      "years_positive": 8
+    },
+    "earnings_rising": {
+      "mean": -0.0006167427580793722,
+      "low": -0.03976311791995341,
+      "high": 0.038529632403794666,
+      "t_stat": -0.03379065499495106,
+      "p_value": 0.97352113123865,
+      "years": 15,
+      "years_positive": 10
+    },
+    "all_three": {
+      "mean": -0.008341795886614383,
+      "low": -0.04416461545617008,
+      "high": 0.027481023682941308,
+      "t_stat": -0.4994406634070713,
+      "p_value": 0.6252258685449467,
+      "years": 15,
+      "years_positive": 8
+    }
+  },
+  "next_return_vs_sector": {
+    "debt_falling": {
+      "mean": 0.005458513027261043,
+      "low": -0.02490615466074854,
+      "high": 0.035823180715270624,
+      "t_stat": 0.3855581821932343,
+      "p_value": 0.7056188964847274,
+      "years": 15,
+      "years_positive": 6
+    },
+    "low_debt_to_equity": {
+      "mean": -0.007806618180072567,
+      "low": -0.0232011797762013,
+      "high": 0.007587943416056166,
+      "t_stat": -1.0876263442591572,
+      "p_value": 0.2951306237538658,
+      "years": 15,
+      "years_positive": 6
+    },
+    "earnings_rising": {
+      "mean": -0.005055305645380901,
+      "low": -0.033322222614020264,
+      "high": 0.023211611323258465,
+      "t_stat": -0.38357746136918575,
+      "p_value": 0.7070536811201809,
+      "years": 15,
+      "years_positive": 10
+    },
+    "all_three": {
+      "mean": -0.014283667549015876,
+      "low": -0.04401174023756089,
+      "high": 0.015444405139529138,
+      "t_stat": -1.030521565751044,
+      "p_value": 0.32024070634595175,
+      "years": 15,
+      "years_positive": 6
+    }
+  },
+  "median_check": {
+    "debt_falling": {
+      "mean": -0.00592834976060426,
+      "low": -0.027708858525502946,
+      "high": 0.015852159004294427,
+      "t_stat": -0.5837809293211276,
+      "p_value": 0.5686546943983346,
+      "years": 15,
+      "years_positive": 6
+    },
+    "low_debt_to_equity": {
+      "mean": 0.004974770694460536,
+      "low": -0.02031969458658902,
+      "high": 0.030269235975510095,
+      "t_stat": 0.42182437313319937,
+      "p_value": 0.6795587681364414,
+      "years": 15,
+      "years_positive": 8
+    },
+    "earnings_rising": {
+      "mean": -0.005007905073257198,
+      "low": -0.04090225840847247,
+      "high": 0.03088644826195807,
+      "t_stat": -0.2992361510225621,
+      "p_value": 0.769156046009918,
+      "years": 15,
+      "years_positive": 8
+    },
+    "all_three": {
+      "mean": 0.0032516056942732924,
+      "low": -0.02285335242936335,
+      "high": 0.029356563817909936,
+      "t_stat": 0.2671523384332745,
+      "p_value": 0.7932469852386459,
+      "years": 15,
+      "years_positive": 8
+    }
+  },
+  "company_years": 4001,
+  "coverage": {
+    "2011": {
+      "members": 500,
+      "with_price": 335,
+      "usable": 169,
+      "meets_all_three": 32
+    },
+    "2012": {
+      "members": 500,
+      "with_price": 347,
+      "usable": 214,
+      "meets_all_three": 32
+    },
+    "2013": {
+      "members": 500,
+      "with_price": 363,
+      "usable": 222,
+      "meets_all_three": 24
+    },
+    "2014": {
+      "members": 500,
+      "with_price": 373,
+      "usable": 228,
+      "meets_all_three": 34
+    },
+    "2015": {
+      "members": 500,
+      "with_price": 382,
+      "usable": 240,
+      "meets_all_three": 32
+    },
+    "2016": {
+      "members": 500,
+      "with_price": 404,
+      "usable": 255,
+      "meets_all_three": 29
+    },
+    "2017": {
+      "members": 500,
+      "with_price": 420,
+      "usable": 276,
+      "meets_all_three": 31
+    },
+    "2018": {
+      "members": 500,
+      "with_price": 431,
+      "usable": 283,
+      "meets_all_three": 51
+    },
+    "2019": {
+      "members": 500,
+      "with_price": 441,
+      "usable": 289,
+      "meets_all_three": 41
+    },
+    "2020": {
+      "members": 500,
+      "with_price": 452,
+      "usable": 294,
+      "meets_all_three": 19
+    },
+    "2021": {
+      "members": 500,
+      "with_price": 459,
+      "usable": 302,
+      "meets_all_three": 71
+    },
+    "2022": {
+      "members": 500,
+      "with_price": 465,
+      "usable": 306,
+      "meets_all_three": 51
+    },
+    "2023": {
+      "members": 500,
+      "with_price": 474,
+      "usable": 306,
+      "meets_all_three": 35
+    },
+    "2024": {
+      "members": 500,
+      "with_price": 478,
+      "usable": 307,
+      "meets_all_three": 47
+    },
+    "2025": {
+      "members": 500,
+      "with_price": 483,
+      "usable": 310,
+      "meets_all_three": 42
+    }
+  }
+}

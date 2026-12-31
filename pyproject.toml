@@ -3,7 +3,7 @@ name = "panw-case-study"
 version = "0.1.0"
 description = "Performance, attribution and skill tests for one equity recommendation made on June 27, 2024"
 requires-python = ">=3.11"
-dependencies = ["lxml", "matplotlib", "numpy", "pandas", "statsmodels"]
+dependencies = ["lxml", "matplotlib", "numpy", "pandas", "scipy", "statsmodels"]
 
 [dependency-groups]
 dev = ["black", "isort", "pytest", "ruff"]

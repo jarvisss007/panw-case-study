@@ -71,3 +71,25 @@ def phases(attribution: dict, path: Path) -> None:
         figure.tight_layout(pad=0.4)
         figure.savefig(path, dpi=200)
         plt.close(figure)
+
+
+def yearly(gaps: pd.Series, path: Path) -> None:
+    """Return gap each year between companies that met all three reasons and those that did not."""
+    with plt.rc_context(STYLE):
+        figure, axis = plt.subplots(figsize=(6.5, 2.5))
+        values = gaps * 100
+        colors = ["#257de0" if value > 0 else "#f47230" for value in values]
+        axis.bar(values.index, values, width=0.62, color=colors)
+        for year, value in values.items():
+            side, shift = ("bottom", 3) if value > 0 else ("top", -3)
+            spot = {"xytext": (0, shift), "textcoords": "offset points", "ha": "center", "va": side}
+            axis.annotate(f"{value:+.1f}", (year, value), color="#191919", fontsize=8.5, **spot)
+        axis.axhline(0, color="#999999", lw=0.8)
+        axis.set_xticks(list(values.index), [str(year) for year in values.index])
+        axis.tick_params(axis="x", length=0, pad=10)
+        axis.set_yticks([])
+        axis.margins(y=0.18)
+        axis.spines["bottom"].set_visible(False)
+        figure.tight_layout(pad=0.4)
+        figure.savefig(path, dpi=200)
+        plt.close(figure)
