@@ -76,16 +76,27 @@ def members() -> pd.DataFrame:
     return table.rename(columns={"GICS Sector": "sector", "CIK": "cik"})[["ticker", "sector", "cik"]]
 
 
-def frame(tag: str, period: str) -> pd.Series:
-    """One balance sheet item for every SEC filer at a quarter end, indexed by company number (CIK)."""
+def frame_rows(tag: str, period: str) -> list[dict]:
+    """One reported item for every SEC filer in a period, as the SEC lists it. Empty when it has none."""
     try:
-        rows = json.loads(cached(FRAME_URL.format(tag=tag, period=period)))["data"]
+        return json.loads(cached(FRAME_URL.format(tag=tag, period=period)))["data"]
     except urllib.error.HTTPError as error:
         if error.code != 404:
             raise
         LOG.warning("SEC has no data for %s in %s", tag, period)
-        return pd.Series(dtype=float, name=tag)
-    return pd.Series({row["cik"]: row["val"] for row in rows}, name=tag, dtype=float)
+        return []
+
+
+def frame(tag: str, period: str) -> pd.Series:
+    """One reported item for every SEC filer in a period, indexed by company number (CIK)."""
+    return pd.Series({row["cik"]: row["val"] for row in frame_rows(tag, period)}, name=tag, dtype=float)
+
+
+def filing_years(tag: str, period: str) -> pd.Series:
+    """Year of the filing each value was taken from, read from the SEC accession number."""
+    return pd.Series(
+        {row["cik"]: 2000 + int(row["accn"].split("-")[1]) for row in frame_rows(tag, period)}, dtype=float
+    )
 
 
 def members_in(year: int) -> pd.DataFrame:

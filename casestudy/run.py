@@ -25,15 +25,19 @@ SHORT_DEBT = [
 ]
 
 
-def total_debt(period: str) -> pd.Series:
-    """Debt per company: the reported total, or long-term plus short-term parts where no total is given."""
+def debt(period: str) -> pd.DataFrame:
+    """Debt per company and the SEC tags it came from: the reported total, or long-term plus short-term parts."""
     tags = {tag: sources.frame(tag, period) for tag in TOTAL_DEBT + LONG_DEBT + SHORT_DEBT}
 
-    def first(names: list[str]) -> pd.Series:
-        """First reported value among several tags for the same item."""
-        return pd.concat([tags[name] for name in names], axis=1).bfill(axis=1).iloc[:, 0]
+    def first(names: list[str]) -> pd.DataFrame:
+        """First reported value among several tags for the same item, with the tag's name."""
+        values = pd.concat([tags[name] for name in names], axis=1)
+        used = values.notna().idxmax(axis=1).where(values.notna().any(axis=1))
+        return pd.DataFrame({"debt": values.bfill(axis=1).iloc[:, 0], "tags": used})
 
-    parts = pd.concat([first(LONG_DEBT), first(SHORT_DEBT)], axis=1).sum(axis=1, min_count=1)
+    long, short = first(LONG_DEBT), first(SHORT_DEBT)
+    parts = pd.concat([long["debt"], short["debt"]], axis=1).sum(axis=1, min_count=1).to_frame("debt")
+    parts["tags"] = pd.concat([long["tags"], short["tags"]], axis=1).fillna("").agg("+".join, axis=1)
     return first(TOTAL_DEBT).combine_first(parts)
 
 
@@ -51,11 +55,16 @@ def screen() -> tuple[pd.DataFrame, dict]:
     """Test the two balance sheet reasons on every June 2024 S&P 500 member."""
     table = sources.members().set_index("cik")
     table["equity"] = sources.frame("StockholdersEquity", NOW)
-    table["debt"], table["debt_year_ago"] = total_debt(NOW), total_debt(YEAR_AGO)
+    table["debt"], table["debt_year_ago"] = debt(NOW)["debt"], debt(YEAR_AGO)["debt"]
     with ThreadPoolExecutor(max_workers=8) as pool:
         table["total_return"] = list(pool.map(stock_return, table["ticker"]))
     priced = table.dropna(subset=["total_return"])
-    usable = priced.dropna(subset=["equity", "debt", "debt_year_ago"]).query("equity > 0 and debt_year_ago > 0").copy()
+    single = priced[~priced.index.duplicated()]
+    usable = (
+        single.dropna(subset=["equity", "debt", "debt_year_ago"])
+        .query("equity > 0 and debt >= 0 and debt_year_ago > 0")
+        .copy()
+    )
     usable["debt_to_equity"] = usable["debt"] / usable["equity"]
     usable["debt_falling"] = usable["debt"] < usable["debt_year_ago"]
     usable["low_debt_to_equity"] = usable["debt_to_equity"] < usable["debt_to_equity"].median()

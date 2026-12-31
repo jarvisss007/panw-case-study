@@ -27,3 +27,9 @@ Written before any multi-year result was computed. The 2024 result in `results/r
 - December 30, 2026, before any result was computed: signal 3 uses net income, not earnings per share. The SEC data restates per-share figures after stock splits, and splits tend to follow price gains, so per-share figures would leak future information.
 - December 30, 2026, after the first run: removed 22 company-years whose prices belong, or may belong, to a different company that took over the ticker (`data/excluded_prices.csv`). First-run result for all three reasons together: -1.0% a year, p = 0.58.
 - December 30, 2026, after the first run: added a check that compares medians instead of averages, because a few stocks gained several hundred percent in the 2025 group. It is reported as an extra check, not as a main test.
+- December 30, 2026, after the results: added a check on companies that have filings but no prices, to see what returns they would need to change the answer. It is reported as an extra check, not as a main test.
+- December 30, 2026, after an independent review of the paper and code:
+  - Rows with negative debt are treated as data errors and dropped (one row). Rows with no debt a year earlier were already left out; this rule was missing above.
+  - The 2024 test now counts companies with two share classes once (345 companies, not 348).
+  - Added four checks under other choices: without the 2025 group, extreme returns capped, unreported debt counted as zero, and the same debt definition in both years. All are reported.
+  - "Known by the end of June" describes the period the figures cover. The SEC data gives the latest filed version of each figure, which is often from a later filing.

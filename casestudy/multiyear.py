@@ -5,13 +5,15 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
+from statsmodels.stats.power import TTestPower
 
 from casestudy import charts, sources
 from casestudy.metrics import mean_gap, yearly_gaps
-from casestudy.run import ROOT, total_debt
+from casestudy.run import ROOT, debt
 
 LOG = logging.getLogger("casestudy")
 YEARS = range(2011, 2026)
+BAR = 0.05 / 4
 SIGNALS = ["debt_falling", "low_debt_to_equity", "earnings_rising", "all_three"]
 
 
@@ -34,12 +36,17 @@ def companies() -> pd.DataFrame:
 def signals(year: int) -> pd.DataFrame:
     """Balance sheet and earnings items for every SEC filer, for the quarter ending near March 31."""
     now, before = f"CY{year}Q1", f"CY{year - 1}Q1"
+    current, previous = debt(now + "I"), debt(before + "I")
     items = {
         "equity": sources.frame("StockholdersEquity", now + "I"),
-        "debt": total_debt(now + "I"),
-        "debt_year_ago": total_debt(before + "I"),
+        "debt": current["debt"],
+        "debt_tags": current["tags"],
+        "debt_year_ago": previous["debt"],
+        "debt_tags_year_ago": previous["tags"],
         "income": sources.frame("NetIncomeLoss", now),
         "income_year_ago": sources.frame("NetIncomeLoss", before),
+        "equity_filed": sources.filing_years("StockholdersEquity", now + "I"),
+        "income_filed": sources.filing_years("NetIncomeLoss", now),
     }
     return pd.DataFrame(items).rename_axis("cik").reset_index().assign(year=year)
 
@@ -61,9 +68,15 @@ def panel() -> pd.DataFrame:
     return table.merge(filings, on=["cik", "year"], how="left")
 
 
-def add_signals(table: pd.DataFrame) -> pd.DataFrame:
-    """Keep rows with complete data and mark which signals each company meets."""
-    usable = table.dropna().query("equity > 0 and debt_year_ago > 0").copy()
+def eligible(table: pd.DataFrame) -> pd.DataFrame:
+    """Rows with a return, a sector and usable filings: positive equity, no negative debt, debt a year earlier."""
+    needed = ["next_return", "sector", "equity", "debt", "debt_year_ago", "income", "income_year_ago"]
+    return table.dropna(subset=needed).query("equity > 0 and debt >= 0 and debt_year_ago > 0")
+
+
+def add_signals(usable: pd.DataFrame) -> pd.DataFrame:
+    """Mark which signals each company meets, and its return against its sector that year."""
+    usable = usable.copy()
     ratio = usable["debt"] / usable["equity"]
     usable["debt_falling"] = usable["debt"] < usable["debt_year_ago"]
     usable["low_debt_to_equity"] = ratio < ratio.groupby(usable["year"]).transform("median")
@@ -74,11 +87,56 @@ def add_signals(table: pd.DataFrame) -> pd.DataFrame:
     return usable
 
 
+def variants(table: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """The sample under other reasonable choices, each with signals marked again."""
+    usable = eligible(table)
+    returns = usable.groupby("year")["next_return"]
+    capped = usable["next_return"].clip(
+        returns.transform(lambda r: r.quantile(0.01)), returns.transform(lambda r: r.quantile(0.99))
+    )
+    unreported = table.fillna({"debt": 0.0, "debt_year_ago": 0.0}).query("equity > 0 and debt >= 0")
+    scored = ["next_return", "sector", "income", "income_year_ago"]
+    samples = {
+        "without_2025": usable[usable["year"] != 2025],
+        "extreme_returns_capped": usable.assign(next_return=capped),
+        "missing_debt_is_zero": unreported.dropna(subset=scored),
+        "same_debt_tags": usable[usable["debt_tags"] == usable["debt_tags_year_ago"]],
+    }
+    return {name: add_signals(sample) for name, sample in samples.items()}
+
+
+def fill_missing(table: pd.DataFrame, met: float, rest: float) -> pd.DataFrame:
+    """Give companies without prices their year's average return plus a shift for those that met the reasons or not."""
+    average = table.groupby("year")["next_return"].transform("mean")
+    shift = table["all_three"].map({True: met, False: rest})
+    return table.assign(next_return=table["next_return"].fillna(average + shift))
+
+
+def missing_check(table: pd.DataFrame) -> dict:
+    """How the all-three result changes under different returns for companies that have filings but no prices."""
+    priced = table["next_return"].notna()
+    everyone = add_signals(eligible(table.assign(next_return=table["next_return"].fillna(0.0))))
+    everyone["next_return"] = everyone["next_return"].where(priced)
+
+    def result(met: float, rest: float) -> dict:
+        return mean_gap(yearly_gaps(fill_missing(everyone, met, rest), "all_three", "next_return"))
+
+    lead = next(points for points in range(1, 101) if result(points / 200, -points / 200)["p_value"] < BAR)
+    without = everyone["next_return"].isna()
+    return {
+        "missing": int(without.sum()),
+        "missing_share_meeting_all_three": everyone.loc[without, "all_three"].mean(),
+        "priced_share_meeting_all_three": everyone.loc[~without, "all_three"].mean(),
+        "same_shift_for_all": {str(shift): result(shift, shift) for shift in (-0.5, -0.3, 0.0, 0.3, 0.5)},
+        "lead_needed_to_be_significant": lead / 100,
+    }
+
+
 def main() -> None:
     """Run both tests from DESIGN.md and write them to results/."""
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
     table = panel()
-    usable = add_signals(table)
+    usable = add_signals(eligible(table))
     results, by_year = {}, {}
     for outcome in ("next_return", "next_return_vs_sector"):
         gaps = {signal: yearly_gaps(usable, signal, outcome) for signal in SIGNALS}
@@ -87,6 +145,22 @@ def main() -> None:
     results["median_check"] = {
         signal: mean_gap(yearly_gaps(usable, signal, "next_return", "median")) for signal in SIGNALS
     }
+    results["robustness"] = {
+        name: {"company_years": len(sample)}
+        | {signal: mean_gap(yearly_gaps(sample, signal, "next_return")) for signal in SIGNALS}
+        for name, sample in variants(table).items()
+    }
+    gaps = yearly_gaps(usable, "all_three", "next_return")
+    effect = TTestPower().solve_power(nobs=len(gaps), alpha=BAR, power=0.8)
+    results["gap_found_80_percent_of_the_time"] = effect * gaps.std()
+    results["filed_in_a_later_year"] = {
+        item: (usable[f"{item}_filed"] > usable["year"]).mean() for item in ("equity", "income")
+    }
+    results["unused"] = {
+        "price_but_no_usable_filing": int(table["next_return"].notna().sum()) - len(usable),
+        "no_price": int(table["next_return"].isna().sum()),
+    }
+    results["missing_check"] = missing_check(table)
     grouped = table.groupby("year")
     coverage = pd.DataFrame(
         {
@@ -101,7 +175,9 @@ def main() -> None:
     (ROOT / "results/multiyear.json").write_text(json.dumps(results, indent=2, default=float) + "\n")
     by_year["next_return"].round(4).to_csv(ROOT / "results/multiyear_gaps.csv")
     charts.yearly(by_year["next_return"]["all_three"], ROOT / "results/multiyear.png")
-    usable.drop(columns=["price_ticker"]).round(4).to_csv(ROOT / "results/multiyear_panel.csv", index=False)
+    usable.drop(columns=["price_ticker", "equity_filed", "income_filed"]).round(4).to_csv(
+        ROOT / "results/multiyear_panel.csv", index=False
+    )
 
 
 if __name__ == "__main__":
