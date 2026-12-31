@@ -1,0 +1,111 @@
+{
+  "window": [
+    "2024-06-27",
+    "2026-12-30"
+  ],
+  "performance": {
+    "PANW": {
+      "total_return": 2.0685990943759798,
+      "annual_return": 0.5637406568389043,
+      "volatility": 0.44036266286117637,
+      "sharpe": 1.145279346929712,
+      "max_drawdown": -0.3600596483682511
+    },
+    "CIBR": {
+      "total_return": 1.2282484973195986,
+      "annual_return": 0.3764124587590052,
+      "volatility": 0.2797480722990333,
+      "sharpe": 1.1403698413677237,
+      "max_drawdown": -0.21988055231307224
+    },
+    "QQQ": {
+      "total_return": 0.4088990413101896,
+      "annual_return": 0.1464761826109886,
+      "volatility": 0.2329778290037139,
+      "sharpe": 0.5293455805175767,
+      "max_drawdown": -0.2276831899162629
+    },
+    "SPY": {
+      "total_return": 0.37485218009771937,
+      "annual_return": 0.1353475522658949,
+      "volatility": 0.17074689351216,
+      "sharpe": 0.5914925228019544,
+      "max_drawdown": -0.18755240402760387
+    }
+  },
+  "alpha": {
+    "SPY": {
+      "annual_alpha": 0.3832799270139816,
+      "t_stat": 1.4536813771831778,
+      "p_value": 0.14603466362329123,
+      "beta": 1.1983713658380684,
+      "r_squared": 0.2162740897652602,
+      "days": 629
+    },
+    "CIBR": {
+      "annual_alpha": 0.08444878800564348,
+      "t_stat": 0.5596078625459113,
+      "p_value": 0.5757469407161127,
+      "beta": 1.3159922317205626,
+      "r_squared": 0.6991840640987046,
+      "days": 629
+    }
+  },
+  "attribution": {
+    "first_22_months": {
+      "price": 0.052285684353227335,
+      "sales_per_share": 0.2665990482405969,
+      "multiple": -0.16920379356440163,
+      "multiple_share_of_gain": -3.637242434148287
+    },
+    "last_8_months": {
+      "price": 1.9161273787185,
+      "sales_per_share": 0.06777526721637961,
+      "multiple": 1.731031021462647,
+      "multiple_share_of_gain": 0.9387274969192051
+    },
+    "whole_period": {
+      "price": 2.0685990943759798,
+      "sales_per_share": 0.3524431371911154,
+      "multiple": 1.2689302122891042,
+      "multiple_share_of_gain": 0.7307286865095522
+    }
+  },
+  "screen": {
+    "members": 503,
+    "priced": 478,
+    "with_balance_sheet": 348,
+    "panw_rank": 9,
+    "panw_meets_both": true,
+    "median_return": 0.28289819877951017,
+    "tests": {
+      "debt_falling": {
+        "picked": 155,
+        "rest": 193,
+        "picked_median": 0.18413623324849815,
+        "rest_median": 0.3108676543504123,
+        "picked_mean": 0.293800712028943,
+        "rest_mean": 0.38335058465629684,
+        "p_value": 0.028497150284971504
+      },
+      "low_debt_to_equity": {
+        "picked": 174,
+        "rest": 174,
+        "picked_median": 0.29384807208551555,
+        "rest_median": 0.2890852479750813,
+        "picked_mean": 0.3668540504483472,
+        "rest_mean": 0.32007568060424735,
+        "p_value": 0.9212078792120788
+      },
+      "both": {
+        "picked": 91,
+        "rest": 257,
+        "picked_median": 0.2717830459829915,
+        "rest_median": 0.2939811326182604,
+        "picked_mean": 0.3252808468864647,
+        "rest_mean": 0.34990356473339757,
+        "p_value": 0.6788321167883211
+      }
+    }
+  }
+}
